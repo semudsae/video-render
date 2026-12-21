@@ -2,10 +2,10 @@ name: Render Video
 on:
   workflow_dispatch:
     inputs:
-      input_file:
-        description: "File video/gambar sumber di repo"
+      input_url:
+        description: "Link langsung file video (mp4) yang mau dirender"
         required: true
-        default: "input.mp4"
+        default: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -13,9 +13,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Render (contoh: vertikal 9:16 + subtitle-ready)
+      - name: Download dari link referensi
         run: |
-          ffmpeg -y -i "${{ inputs.input_file }}" \
+          curl -L --fail -o input.mp4 "${{ inputs.input_url }}"
+          ls -lh input.mp4
+          ffprobe -v error -show_entries format=duration,size input.mp4
+      - name: Render (vertikal 9:16)
+        run: |
+          ffmpeg -y -i input.mp4 \
             -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" \
             -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k output-9x16.mp4
           ffprobe -v error -show_entries format=duration,size output-9x16.mp4
