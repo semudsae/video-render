@@ -509,9 +509,9 @@ def main():
         if path:
             start = sum(durations[:i]) + 0.45
             inputs += ["-i", path]
-            filters.append(f"[{len(inputs)//2-1}:a]adelay={int(start*1000)}|{int(start*1000)},volume=1.15[vo{i}]")
+            filters.append(f"[{len(inputs)//2}:a]adelay={int(start*1000)}|{int(start*1000)},volume=1.15[vo{i}]")
     # musik sebagai input terakhir
-    music_idx = sum(1 for p,_ in vo if p)
+    music_idx = sum(1 for p,_ in vo if p) + 1
     inputs += ["-i", music]
     filters.append(f"[{music_idx}:a]volume=0.32[mus]")
     labels = "".join(f"[vo{i}]" for i,(p,_) in enumerate(vo) if p) + "[mus]"
