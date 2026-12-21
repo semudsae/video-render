@@ -1,0 +1,39 @@
+name: Render A4 Cozy Storytelling
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Ambil file repo
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg, font, dan library Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow edge-tts gTTS
+
+      - name: Render video A4 Cozy Storytelling
+        env:
+          OUT: hasil-a4-cozy.mp4
+        run: python a4/render_a4.py
+
+      - name: Cek hasil video
+        run: |
+          ls -lh hasil-a4-cozy.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 hasil-a4-cozy.mp4
+
+      - name: Upload hasil render
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-render-a4
+          path: hasil-a4-cozy.mp4
