@@ -1,0 +1,26 @@
+name: Render Video
+on:
+  workflow_dispatch:
+    inputs:
+      input_file:
+        description: "File video/gambar sumber di repo"
+        required: true
+        default: "input.mp4"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Render (contoh: vertikal 9:16 + subtitle-ready)
+        run: |
+          ffmpeg -y -i "${{ inputs.input_file }}" \
+            -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2" \
+            -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 160k output-9x16.mp4
+          ffprobe -v error -show_entries format=duration,size output-9x16.mp4
+      - name: Upload hasil render
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-render
+          path: output-9x16.mp4
